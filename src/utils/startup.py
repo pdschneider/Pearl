@@ -7,15 +7,12 @@ import hashlib
 import sys
 import platform
 from logging.handlers import TimedRotatingFileHandler
-import tkinter as tk
-import customtkinter as ctk
 from src.connections.ollama import ollama_test, load_model, get_loaded_models
 from src.utils.hardware import get_hardware_stats
-from src.utils.load import load_data_path, load_settings, load_tools
+from src.utils.load import load_data_path, load_settings
 from src.connections.docker import docker_check
 from src.connections.kokoro import kokoro_test
 from src.connections.updater import version_check
-from src.utils.icons import load_icons
 
 
 def startup(globs):
@@ -27,7 +24,7 @@ def startup(globs):
     """
     tasks_done = threading.Event()
 
-    def setup_logging():
+    def setup_logging(globs):
         """Sets up logging for both the log file 
         as well as standard console output."""
         logging.getLogger().handlers.clear()  # Clears output destinations
@@ -45,6 +42,17 @@ def startup(globs):
 
         logs_dir = os.path.join(load_data_path(direct="cache"), "logs")  # Sets up logs folder
         os.makedirs(logs_dir, exist_ok=True)  # Creates the logs folder if it doesn't exist
+
+        # Guards against bad/inherited permissions on the log file itself
+        if globs.os_name.startswith("Linux"):
+            os.umask(0o007)  # New files 660, dirs 770
+            log_path = os.path.join(logs_dir, "coalesce-server.log")
+            if os.path.isfile(log_path):
+                os.chmod(log_path, 0o660)
+
+            # Only chmod if able
+            if os.stat(logs_dir).st_uid == os.getuid():
+                os.chmod(logs_dir, 0o2770)
 
         # Sets up logging to files
         logfile_handler = TimedRotatingFileHandler(os.path.join(logs_dir, "pearl.log"), when="midnight", backupCount=50)
@@ -81,6 +89,10 @@ def startup(globs):
                 data["password_generator"] = False
                 changed = True
                 logging.info(f"Added missing or nonconforming 'password_generator' key to tools.json")
+            if "search_wikipedia" not in data or not isinstance(data["search_wikipedia"], bool):
+                data["search_wikipedia"] = False
+                changed = True
+                logging.info(f"Added missing or nonconforming 'search_wikipedia' key to tools.json")
 
             # Write to file
             if changed:
@@ -226,6 +238,16 @@ def startup(globs):
                 changed = True
                 logging.info(
                     f"Added missing or nonconforming 'previous_version' key to settings.json")
+            if "ignore_vram" not in data or not isinstance(data["ignore_vram"], bool):
+                data["ignore_vram"] = False
+                changed = True
+                logging.info(
+                    f"Added missing or nonconforming 'ignore_vram' key to settings.json")
+            if "render_bubbles" not in data or not isinstance(data["render_bubbles"], bool):
+                data["render_bubbles"] = False
+                changed = True
+                logging.info(
+                    f"Added missing or nonconforming 'render_bubbles' key to settings.json")
 
             # Write to file
             if changed:
@@ -581,7 +603,8 @@ def startup(globs):
 
     def startup_tasks(globs, tasks_done):
         """Tests dependencies and sets flags."""
-        setup_logging()
+        setup_logging(globs)
+        get_executable_path(globs)
         setup_tools()
         setup_settings()
         setup_themes()
@@ -592,8 +615,6 @@ def startup(globs):
         docker_ubuntu_check()
         docker_windows_check()
         kokoro_windows_check()
-        load_icons(globs)
-        get_executable_path(globs)
         logging.info(f"Python Version: {sys.version}")
         logging.info(f"Pearl Version: {globs.current_version}")
         logging.info(f"Executable Type: {globs.app_type}")
@@ -638,47 +659,3 @@ def startup(globs):
     thread.join(1.0)
     if tasks_done.is_set():
         return
-
-    if globs.legacy_mode:
-        # Create the loading window
-        globs.startup_root = ctk.CTk()
-        globs.startup_root.title("Loading Pearl...")
-        screen_width = globs.startup_root.winfo_screenwidth()
-        screen_height = globs.startup_root.winfo_screenheight()
-        x = (screen_width - 900) // 2
-        y = (screen_height - 850) // 2
-        globs.startup_root.geometry(f"300x100+{x}+{y}")
-
-        # Create progress bar
-        progress_bar = ctk.CTkProgressBar(globs.startup_root, mode="indeterminate")
-        progress_bar.pack(padx=10, pady=10, fill="x")
-        progress_bar.start()
-
-    # Callback to destroy the window when tasks are done
-    def close_startup_window():
-        """Closes the progress bar window."""
-        if globs.legacy_mode:
-            progress_bar.stop()
-            if globs.startup_root:
-                globs.startup_root.quit()
-
-    def check_if_done():
-        """Periodically checks to see if loading is finished."""
-        if globs.legacy_mode:
-            if tasks_done.is_set():
-                close_startup_window()
-            else:
-                if globs.startup_root:
-                    globs.startup_root.after(100, check_if_done)
-
-    # Set up polling loop
-    if globs.legacy_mode:
-        if globs.startup_root:
-            globs.startup_root.after(100, check_if_done)
-
-    # Destroy loading screen
-    if globs.legacy_mode:
-        try:
-            globs.startup_root.mainloop()
-        except tk.TclError:
-            pass #  Ignores callback errors

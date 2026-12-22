@@ -17,9 +17,9 @@ class TitleBar(QWidget):
         self.setFixedHeight(35)
         self.setStyleSheet("""
             TitleBar {
-                background-color: #1e1e1e;
+                background-color: #5C3CA8;
                 border-top: 2px transparent;
-                border-bottom: 2px solid transparent;
+                border-bottom: 0px solid #3a3550;
             }
         """)
 

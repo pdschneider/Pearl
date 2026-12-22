@@ -12,10 +12,16 @@ from src.utils.hardware import (
 )
 from src.utils.toast import show_toast
 from src.utils.save_settings import save_settings
-from src.managers.tools import generate_password, PASSWORD_TOOL_SCHEMA
+from src.managers.tools import (
+    generate_password, PASSWORD_TOOL_SCHEMA,
+    search_wikipedia, WIKIPEDIA_TOOL_SCHEMA
+)
 from PySide6.QtWidgets import QMessageBox
 from tkinter import messagebox
 from rs_bpe.bpe import openai
+
+
+MAX_TOOL_ROUNDS = 3
 
 
 def ollama_version_test(globs):
@@ -91,57 +97,35 @@ def pull_model(globs):
 
     # If Ollama is not installed, offer to install it
     if not test:
-        if not globs.legacy_mode:
-            logging.warning(f"Ollama must be installed before downloading a model.")
-            download = QMessageBox.question(
-                globs.window,
-                f"Ollama Not Installed",
-                f"Ollama does not appear to be installed. Would you like to install Ollama and the default model (ministral-3)?",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.Yes)
-            
-            # If user selects yes, download Ollama, if no, return
-            if download == QMessageBox.StandardButton.Yes:
-                ollama_installation(globs)
-                return
-            else:
-                return
+        logging.warning(f"Ollama must be installed before downloading a model.")
+        download = QMessageBox.question(
+            globs.window,
+            f"Ollama Not Installed",
+            f"Ollama does not appear to be installed. Would you like to install Ollama and the default model (ministral-3)?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.Yes)
+        
+        # If user selects yes, download Ollama, if no, return
+        if download == QMessageBox.StandardButton.Yes:
+            ollama_installation(globs)
+            return
         else:
-            logging.warning(f"Ollama must be installed before downloading a model.")
-            download = messagebox.askyesno(
-                parent=globs.root,
-                title="Ollama Not Installed",
-                message=f"Ollama does not appear to be installed. Would you like to install Ollama and the default model (ministral-3)?"
-            )
-            if download:
-                ollama_installation(globs)
-                return
-            else:
-                return
+            return
 
     # If Ollama is installed, prompt to download ministral-3:3b-instruct-2512-q4_K_M
     else:
         logging.warning(f"Ollama must be installed before downloading a model.")
-        if not globs.legacy_mode:
-            download = QMessageBox.question(
-                globs.window,
-                f"Model Not Installed",
-                f"The selected model is not installed. Would you like to install the default model (ministral-3)?",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.Yes)
+        download = QMessageBox.question(
+            globs.window,
+            f"Model Not Installed",
+            f"The selected model is not installed. Would you like to install the default model (ministral-3)?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.Yes)
 
-            # Exit if user chooses no
-            if download != QMessageBox.StandardButton.Yes:
-                logging.warning(f"User chose not to install ministral-3.")
-                return
-        else:
-            download = messagebox.askyesno(
-                parent=globs.root,
-                title="Model Not Installed",
-                message=f"The selected model is not installed. Would you like to install the default model (ministral-3)?")
-            if not download:
-                logging.warning(f"User chose not to install ministral-3.")
-                return
+        # Exit if user chooses no
+        if download != QMessageBox.StandardButton.Yes:
+            logging.warning(f"User chose not to install ministral-3.")
+            return
 
         # Check disk space to ensure at least 4GB
         free_space = get_disk_space()['free_disk']
@@ -215,18 +199,12 @@ def pull_model(globs):
             subprocess.Popen(cmd_line, shell=True)
         else:
             logging.warning(f"Only Windows and Linux are supported for model downloads.")
-            if not globs.legacy_mode:
-                QMessageBox.warning(
-                    globs.window,
-                    "OS Not Supported",
-                    f"Only Windows and Linux are supported for in-app model downloads. Install models on Ollama.com instead.",
-                    QMessageBox.StandardButton.Ok,
-                    QMessageBox.StandardButton.Ok)
-            else:
-                messagebox.showwarning(
-                    parent=globs.root,
-                    title="OS Not Supported",
-                    message=f"Only Windows and Linux are supported for in-app model downloads. Install models on Ollama.com instead.")
+            QMessageBox.warning(
+                globs.window,
+                "OS Not Supported",
+                f"Only Windows and Linux are supported for in-app model downloads. Install models on Ollama.com instead.",
+                QMessageBox.StandardButton.Ok,
+                QMessageBox.StandardButton.Ok)
 
 def ollama_installation(globs):
     """Install Ollama and any desired models."""
@@ -301,18 +279,12 @@ def ollama_installation(globs):
         subprocess.Popen(cmd_line, shell=True)
     else:
         logging.warning(f"Only Windows and Linux are supported for interactive install.")
-        if not globs.legacy_mode:
-            QMessageBox.warning(
-                globs.window,
-                "OS Not Supported",
-                f"Only Windows and Linux are supported for interactive install. Use the web installer instead.",
-                QMessageBox.StandardButton.Ok,
-                QMessageBox.StandardButton.Ok)
-        else:
-            messagebox.showwarning(
-                parent=globs.root,
-                title="OS Not Supported",
-                message=f"Only Windows and Linux are supported for interactive install. Use the web installer instead.")
+        QMessageBox.warning(
+            globs.window,
+            "OS Not Supported",
+            f"Only Windows and Linux are supported for interactive install. Use the web installer instead.",
+            QMessageBox.StandardButton.Ok,
+            QMessageBox.StandardButton.Ok)
 
     # Test again to see if it worked
     test = ollama_version_test(globs)
@@ -502,7 +474,7 @@ def chat_stream(globs, model, messages, out_q, cancel_event):
 
     # Determine if context length can exceed 64,000
     is_gpu = gpu_check()
-    if is_gpu:
+    if is_gpu and not globs.ignore_vram:
         # Set context length for GPU-enabled systems
         model_gb = get_model_size(globs, globs.active_model)
         total_vram = get_gpu_info()['gpu_vram_gb']
@@ -514,12 +486,32 @@ def chat_stream(globs, model, messages, out_q, cancel_event):
             globs.context_length = min(model_max_context, 16384)
         elif total_vram - model_gb - 1 >= 4:
             globs.context_length = min(model_max_context, 8192)
-        else:
+        elif total_vram - model_gb - 1 >= 2:
             globs.context_length = min(model_max_context, 4096)
+        else:
+            globs.context_length = min(model_max_context, 2048)
+    elif is_gpu and globs.ignore_vram:
+        # Set context length for GPU-enabled systems and combine VRAM with RAM
+        model_gb = get_model_size(globs, globs.active_model)
+        total_vram = get_gpu_info()['gpu_vram_gb']
+        free_ram = get_ram_info()['avail_ram_gb']
+        if total_vram + free_ram - model_gb - 1 >= 20:
+            globs.context_length = model_max_context
+        elif total_vram + free_ram - model_gb - 1 >= 10:
+            globs.context_length = min(model_max_context, 32768)
+        elif total_vram + free_ram - model_gb - 1 >= 6:
+            globs.context_length = min(model_max_context, 16384)
+        elif total_vram + free_ram - model_gb - 1 >= 4:
+            globs.context_length = min(model_max_context, 8192)
+        elif total_vram + free_ram - model_gb - 1 >= 2:
+            globs.context_length = min(model_max_context, 4096)
+        else:
+            globs.context_length = min(model_max_context, 2048)
     else:
         # Set context length for CPU-bound systems
         free_ram = get_ram_info()['avail_ram_gb']
         if free_ram - 1 >= 20:
+            # CPU setups can only handle a maximum context length of 64000
             globs.context_length = min(model_max_context, 64000)
         elif free_ram - 1 >= 10:
             globs.context_length = min(model_max_context, 32768)
@@ -527,8 +519,10 @@ def chat_stream(globs, model, messages, out_q, cancel_event):
             globs.context_length = min(model_max_context, 16384)
         elif free_ram - 1 >= 4:
             globs.context_length = min(model_max_context, 8192)
-        else:
+        elif free_ram - 1 >= 2:
             globs.context_length = min(model_max_context, 4096)
+        else:
+            globs.context_length = min(model_max_context, 2048)
 
     logging.debug(f"Using Context Length: {globs.context_length}")
 
@@ -559,6 +553,8 @@ def chat_stream(globs, model, messages, out_q, cancel_event):
     if model_supports_tools(globs.active_model, globs.ollama_chat_path):
         if globs.password_generator:
             globs.available_tools.append(PASSWORD_TOOL_SCHEMA)
+        if globs.search_wikipedia:
+            globs.available_tools.append(WIKIPEDIA_TOOL_SCHEMA)
 
     # Generate payload
     url = f"{globs.ollama_chat_path}api/chat"
@@ -618,94 +614,100 @@ def chat_stream(globs, model, messages, out_q, cancel_event):
         # Create tool call lists
         tool_calls_received = []
         tool_results = []
+        rounds = 0
+        current_response = response
 
         # Output text in a stream
-        for line in response.iter_lines():
-            # Cancel output if cancel event is set
-            if cancel_event.is_set():
-                logging.debug(
-                    f"Cancel event triggered during Ollama chat stream.")
-                globs.message_end_time = datetime.now().isoformat()
-                out_q.put(None)
-                # Close only if response was given
-                if got_response:
-                    response.close()
-                return
-
-            if line:
-                try:
-                    chunk = json.loads(line.decode("utf-8"))
-                    if chunk.get("done"):
-                        break
-                    
-                    # Determine whether it's a thinking or content chunk
-                    msg = chunk.get("message", {})
-                    thinking_chunk = msg.get("thinking")
-                    content_chunk = msg.get("content")
-                    tool_calls = msg.get("tool_calls")
-
-                    # Output text for thinking / content
-                    if thinking_chunk:
-                        out_q.put(thinking_chunk)
-                    if content_chunk:
-                        out_q.put(content_chunk)
-                    if tool_calls:
-                        for tool_call in tool_calls:
-                            function_name = tool_call.get("function", {}).get("name")
-                            function_args = tool_call.get("function", {}).get("arguments",{})
-
-                            tool_calls_received.append(tool_call)
-            
-                        if function_name:
-                            logging.info(f"Used tool: {function_name}")
-                            logging.info(f"Arguments: {function_args}")
-
-                        if function_name == "generate_password":
-                            result = generate_password(**function_args)
-                            tool_results.append({
-                                "role": "tool",
-                                "name": function_name,
-                                "content": str(result)
-                            })
-
-                except json.JSONDecodeError:
-                    continue
-
-        logging.debug(f"{model} has finished streaming its response.")
-
-        # If we got tool calls, re-query with results
-        if tool_calls_received and tool_results:
-            logging.info("Re-querying with tool results...")
-            
-            # Add assistant message with tool calls
-            messages.append({
-                "role": "assistant",
-                "tool_calls": tool_calls_received
-            })
-            
-            # Add tool results
-            messages.extend(tool_results)
-            
-            # Re-query Ollama
-            payload["messages"] = messages
-            response2 = requests.post(url, json=payload, stream=True, timeout=120)
-            
-            # Stream the second response
-            for line2 in response2.iter_lines():
+        while True:
+            for line in current_response.iter_lines():
+                # Cancel output if cancel event is set
                 if cancel_event.is_set():
-                    break
-                if line2:
+                    logging.debug(
+                        f"Cancel event triggered during Ollama chat stream.")
+                    globs.message_end_time = datetime.now().isoformat()
+                    out_q.put(None)
+                    # Close only if response was given
+                    if got_response:
+                        response.close()
+                    return
+
+                if line:
                     try:
-                        chunk = json.loads(line2.decode("utf-8"))
+                        chunk = json.loads(line.decode("utf-8"))
                         if chunk.get("done"):
                             break
+                        
+                        # Determine whether it's a thinking or content chunk
                         msg = chunk.get("message", {})
+                        thinking_chunk = msg.get("thinking")
                         content_chunk = msg.get("content")
+                        tool_calls = msg.get("tool_calls")
+
+                        # Output text for thinking / content
+                        if thinking_chunk:
+                            out_q.put(thinking_chunk)
                         if content_chunk:
                             out_q.put(content_chunk)
+                        if tool_calls:
+                            for tool_call in tool_calls:
+                                function_name = tool_call.get("function", {}).get("name")
+                                function_args = tool_call.get("function", {}).get("arguments",{})
+
+                                tool_calls_received.append(tool_call)
+                
+                            if function_name:
+                                logging.info(f"Used tool: {function_name}")
+                                logging.info(f"Arguments: {function_args}")
+
+                            if function_name == "generate_password":
+                                result = generate_password(**function_args)
+                                tool_results.append({
+                                    "role": "tool",
+                                    "name": function_name,
+                                    "content": str(result)
+                                })
+                            elif function_name == "search_wikipedia":
+                                result = search_wikipedia(globs, **function_args)
+                                logging.debug(f"Wikipedia result: {result[:300]}")
+                                tool_results.append({
+                                    "role": "tool",
+                                    "name": function_name,
+                                    "content": str(result)
+                                })
+
                     except json.JSONDecodeError:
                         continue
-            response2.close()
+
+            logging.debug(f"{model} has finished streaming its response.")
+
+            # Stop if no tools were wanted, or we hit the round limit
+            if not tool_calls_received or not tool_results:
+                break
+            rounds += 1
+            if rounds >= MAX_TOOL_ROUNDS:
+                logging.warning(f"Tool call limit reached ({MAX_TOOL_ROUNDS})")
+                break
+
+            # If we got tool calls, re-query with results and loop
+            if tool_calls_received and tool_results:
+                logging.info("Re-querying with tool results...")
+
+                # Add assistant message with tool calls
+                messages.append({
+                    "role": "assistant",
+                    "tool_calls": tool_calls_received
+                })
+
+                # Add tool results
+                messages.extend(tool_results)
+
+                # Reset for the next round
+                tool_calls_received = []
+                tool_results = []
+
+                # Re-query Ollama
+                payload["messages"] = messages
+                current_response = requests.post(url, json=payload, stream=True, timeout=120)
 
     except requests.ConnectionError:
         out_q.put("Cannot reach Ollama — is it running?\n")
@@ -984,20 +986,13 @@ def ram_check(globs, model):
     else:
         logging.warning(f"Not enough RAM, skipping...")
         # Display a messagebox letting the user know they need more RAM
-        if not globs.legacy_mode:
-            QMessageBox.warning(
-                globs.window,
-                "Not Enough RAM",
-                f"Not enough RAM for this model - free up space to load.",
-                QMessageBox.StandardButton.Ok,
-                QMessageBox.StandardButton.Ok)
-            return False
-        else:
-            messagebox.showwarning(
-                parent=globs.root,
-                title="Not Enough RAM",
-                message=f"Not enough RAM for this model - free up space to load.")
-            return False
+        QMessageBox.warning(
+            globs.window,
+            "Not Enough RAM",
+            f"Not enough RAM for this model - free up space to load.",
+            QMessageBox.StandardButton.Ok,
+            QMessageBox.StandardButton.Ok)
+        return False
 
 
 def model_supports_tools(model_name, base_url="http://localhost:11434"):

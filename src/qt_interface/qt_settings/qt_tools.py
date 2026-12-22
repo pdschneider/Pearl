@@ -29,4 +29,10 @@ def create_tools_settings_tab(globs):
     globs.password_generator_checkbox.setChecked(globs.password_generator)
     layout.addWidget(globs.password_generator_checkbox)
 
+    # Search Wikipedia toggle
+    globs.search_wikipedia_checkbox = QCheckBox("Search Wikipedia")
+    globs.search_wikipedia_checkbox.setStyleSheet(dark.settings_checkbox)
+    globs.search_wikipedia_checkbox.setChecked(globs.search_wikipedia)
+    layout.addWidget(globs.search_wikipedia_checkbox)
+
     return tab_widget

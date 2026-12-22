@@ -77,7 +77,7 @@ accepted_filetypes = [".txt", ".csv", ".json",
                       ".babelrc", ".pylintrc",
                       ".flake8", ".gemrc", ".docx",
                       ".jpg", ".jpeg", ".png",
-                      ".gif"]
+                      ".gif", ".webp"]
 
 
 def attach_file(globs, dialog=True, filepath=None):
@@ -92,8 +92,7 @@ def attach_file(globs, dialog=True, filepath=None):
             globs.window,
             "Attach File",
             "",
-            "All Files (*.*)",
-            options=QFileDialog.Option.DontUseNativeDialog)
+            "All Files (*.*)")
     else:
         file = filepath
     
@@ -137,7 +136,7 @@ def attach_file(globs, dialog=True, filepath=None):
         elif file.lower().endswith(".docx"):
             logging.debug(f"Parsing docx file...")
             attachment = parse_docx(file)
-        elif file.lower().endswith((".png", ".jpg", ".jpeg", ".gif")):
+        elif file.lower().endswith((".png", ".jpg", ".jpeg", ".gif", ".webp")):
             globs.image_attachment = globs.attachment_path
             attachment = "Image Attached"
             logging.debug(f"Image Attachment: {globs.image_attachment}")
@@ -215,9 +214,6 @@ def attach_file(globs, dialog=True, filepath=None):
     # Set global variable and  disable button
     globs.file_attachment = attachment
     globs.show_attachment_chip(globs, globs.attachment_path)
-    if globs.legacy_mode:
-        globs.file_button.configure(state="disabled")
-        globs.attach_tip.configure(message="File Already Attached")
 
 
 def parse_pdf(globs, file):

@@ -84,19 +84,12 @@ def docker_installation(globs):
     # Gracefully exit if Docker is already installed
     if globs.docker_active:
         logging.warning(f"Docker is already active and running. No need to install.")
-        if not globs.legacy_mode:
-            QMessageBox.warning(
-                globs.window,
-                "Docker Already Installed",
-                f"Docker is already active and running. No need to install!",
-                QMessageBox.StandardButton.Ok)
-            return
-        else:
-            messagebox.showwarning(
-                parent=globs.root,
-                title="Docker Already Installed!",
-                message=f"Docker is already active and running. No need to install!")
-            return
+        QMessageBox.warning(
+            globs.window,
+            "Docker Already Installed",
+            f"Docker is already active and running. No need to install!",
+            QMessageBox.StandardButton.Ok)
+        return
 
     # Check disk space to ensure at least 1GB
     free_space = get_disk_space()['free_disk']
@@ -145,18 +138,12 @@ def docker_installation(globs):
         # Warning for MAC users
         else:
             logging.warning(f"Only Linux and Windows are supported for Docker interactive install.")
-            if not globs.legacy_mode:
-                QMessageBox.warning(
-                    globs.window,
-                    "OS Not Supported",
-                    f"Only Linux and Windows are supported for interactive install of Docker. Use the web installer instead.",
-                    QMessageBox.StandardButton.Ok,
-                    QMessageBox.StandardButton.Ok)
-            else:
-                messagebox.showwarning(
-                    parent=globs.root,
-                    title="OS Not Supported",
-                    message=f"Only Linux is supported for interactive install of Docker. Use the web installer instead.")
+            QMessageBox.warning(
+                globs.window,
+                "OS Not Supported",
+                f"Only Linux and Windows are supported for interactive install of Docker. Use the web installer instead.",
+                QMessageBox.StandardButton.Ok,
+                QMessageBox.StandardButton.Ok)
 
     except Exception as e:
         logging.error(f"Unable to install Docker due to: {e}")

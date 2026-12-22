@@ -17,34 +17,40 @@ def save_qt_settings(globs):
     new_github_check = globs.github_check_checkbox.isChecked()
     new_beta = globs.beta_checkbox.isChecked()
     new_window_size = globs.window_checkbox.isChecked()
-    new_legacy_mode = globs.legacy_checkbox.isChecked()
     new_logging_level = globs.logging_level_box.currentText().upper()
     new_generate_titles = globs.generate_titles_checkbox.isChecked()
+    new_ignore_vram = globs.ignore_vram_checkbox.isChecked()
     new_tts_enabled = globs.tts_button.isChecked()
     new_chat_path = globs.ollama_chat_path_box.text().strip() or "http://localhost:11434/"
     new_title_path = globs.ollama_title_path_box.text().strip() or "http://localhost:11434/"
+    new_render_bubbles = globs.render_bubbles_checkbox.isChecked()
+    new_auto_scroll = globs.auto_scroll_checkbox.isChecked()
 
     # Checkbox States for Tools
     new_password_generator = globs.password_generator_checkbox.isChecked()
+    new_search_wikipedia = globs.search_wikipedia_checkbox.isChecked()
 
     # Update the globs object immediately
     globs.github_check = new_github_check
     globs.beta = new_beta
     globs.dynamic_window_size = new_window_size
-    globs.legacy_mode = new_legacy_mode
     globs.logging_level = new_logging_level
     globs.generate_titles = new_generate_titles
     globs.tts_enabled = new_tts_enabled
     globs.ollama_chat_path = new_chat_path
     globs.ollama_title_path = new_title_path
+    globs.ignore_vram = new_ignore_vram
+    globs.render_bubbles = new_render_bubbles
+    globs.auto_scroll = new_auto_scroll
+
     globs.password_generator = new_password_generator
+    globs.search_wikipedia = new_search_wikipedia
 
     # Load current settings to merge with new value
     current_settings = load_settings()
     current_settings["github_check"] = new_github_check
     current_settings["beta"] = new_beta
     current_settings["dynamic_window_size"] = new_window_size
-    current_settings["legacy_mode"] = new_legacy_mode
     current_settings["logging_level"] = new_logging_level
     current_settings["previous_version"] = globs.current_version
     current_settings["generate_titles"] = new_generate_titles
@@ -54,10 +60,14 @@ def save_qt_settings(globs):
     current_settings["default_sink"] = globs.default_sink
     current_settings["ollama_chat_path"] = new_chat_path
     current_settings["ollama_title_path"] = new_title_path
+    current_settings["ignore_vram"] = new_ignore_vram
+    current_settings["render_bubbles"] = new_render_bubbles
+    current_settings["auto_scroll"] = new_auto_scroll
 
     # Load current tools to merge with new value
     current_tools = load_tools()
     current_tools["password_generator"] = new_password_generator
+    current_tools["search_wikipedia"] = new_search_wikipedia
 
     def save_window_placement(globs):
         if globs.window.windowState() != Qt.WindowState.WindowMaximized:

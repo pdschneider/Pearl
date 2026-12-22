@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel,
     QCheckBox
-    )
+)
 from PySide6.QtCore import Qt
 from src.qt_interface.qt_styling import dark
 
@@ -25,18 +25,26 @@ def create_behavior_settings_tab(globs):
     layout.addWidget(title)
 
     # Generate Chat Titles
-    chat_titles_layout = QHBoxLayout()
-    chat_titles_label = QLabel()
-    chat_titles_label.setText("Generate Chat Titles")
-    chat_titles_label.setStyleSheet("QLabel { color: white; font-size: 14px; }")
-    chat_titles_layout.addWidget(chat_titles_label)
-
-    globs.generate_titles_checkbox = QCheckBox()
+    globs.generate_titles_checkbox = QCheckBox("Generate Chat Titles")
     globs.generate_titles_checkbox.setStyleSheet(dark.settings_checkbox)
+    globs.generate_titles_checkbox.setToolTip("When enabled, Pearl will generate chat titles for you")
     globs.generate_titles_checkbox.setChecked(globs.generate_titles)
-    chat_titles_layout.addWidget(globs.generate_titles_checkbox)
+    layout.addWidget(globs.generate_titles_checkbox)
 
-    chat_titles_layout.addStretch()
-    layout.addLayout(chat_titles_layout)
+    # Ignore VRAM
+    globs.ignore_vram_checkbox = QCheckBox("Ignore VRAM Limit")
+    globs.ignore_vram_checkbox.setStyleSheet(dark.settings_checkbox)
+    globs.ignore_vram_checkbox.setToolTip(
+        f"When enabled on GPU-ready systems,\nVRAM + RAM will both be taken into account,\nsacrificing speed for longer conversation length"
+    )
+    globs.ignore_vram_checkbox.setChecked(globs.ignore_vram)
+    layout.addWidget(globs.ignore_vram_checkbox)
+
+    # Scroll to Bottom Automatically
+    globs.auto_scroll_checkbox = QCheckBox("Auto Scroll")
+    globs.auto_scroll_checkbox.setStyleSheet(dark.settings_checkbox)
+    globs.auto_scroll_checkbox.setToolTip("When enabled, the chat box scrolls automatically when Pearl types")
+    globs.auto_scroll_checkbox.setChecked(globs.auto_scroll)
+    layout.addWidget(globs.auto_scroll_checkbox)
 
     return tab_widget

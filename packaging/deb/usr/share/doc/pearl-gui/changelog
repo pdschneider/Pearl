@@ -1,0 +1,491 @@
+pearl-gui (0.4.4) stable; urgency=medium
+
+  * [New] Ignore VRAM option now available in settings, allowing a combined RAM + VRAM to determine context length
+  * [New] Major visual theme overhaul
+  * [New] Pearl can now optionally query Wikipedia for more accurate responses
+  * [New] Users can now add or remove chat bubbles from Pearl's messages
+  * [New] Users can now choose whether the chat area scrolls to the bottom as Pearl types
+  * [New] Debian builds now have their own internal changelog
+  * [New] The updater has been improved with in-app downloads, a progress bar, and various other UI improvements
+  * [New] Legacy mode has been completely removed from the app
+  * [New] Pearl now supports .webp files
+  * [Changed] Chat bubbles and input box are now center aligned
+  * [Changed] Further improved context length detection based on VRAM/RAM
+  * [Changed] Logs now always generate with correct permissions on Linux
+  * [Changed] Updated dependencies
+  * [Fixed] Fixed glitchy file selector by moving to native window
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Mon, 21 Dec 2026 00:00:00 +0000
+
+pearl-gui (0.4.3) stable; urgency=medium
+
+  * [New] Model selection brought back to the new GUI
+  * [New] A new chat landing page is now used instead of a blank chat page by default
+  * [New] Networking capabilities are brought back in the new GUI
+  * [New] Uninstall buttons for Ollama, Kokoro, and Docker are brought back to the new GUI
+  * [New] Factory reset is back in the new GUI
+  * [New] Tool calls are now togglable in settings
+  * [New] Attached files are now removable prior to sending
+  * [New] Files can now be dragged & dropped into the input box to attach
+  * [New] Pearl now defaults to the new GUI
+  * [Changed] Improved context length detection for CPU and GPU setups
+  * [Changed] The Setup Wizard now displays on first app open
+  * [Changed] Toggling audio off now stops currently playing audio
+  * [Changed] Improved input box styling and behavior
+  * [Changed] Improved toasts UI
+  * [Changed] Shifted UI elements toward a purple aesthetic
+  * [Changed] Various other UI improvements
+  * [Changed] Updated dependencies
+  * [Fixed] Loading and unloading models now use the correct endpoints
+  * [Fixed] Fixed bug where individual message bubbles had scrolling properties
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Wed, 11 Nov 2026 00:00:00 +0000
+
+pearl-gui (0.4.2) stable; urgency=medium
+
+  * [New] Pearl now supports Markdown text
+  * [New] New Chat button is now fully functional in the new GUI
+  * [New] Choosing previous chats from the sidebar now loads the chats in the new GUI
+  * [New] File attachments now work in the new GUI
+  * [New] Added Exit button to file menu in title bar
+  * [New] Reintroduced delete all chats button to the new GUI
+  * [New] Added chat title generation toggle to the new GUI
+  * [New] Added TTS toggle to the new GUI
+  * [New] Added Default/Kokoro TTS selection in Audio settings of the new GUI
+  * [New] Added Kokoro voice model selection to the new GUI
+  * [New] Added audio playback device selection to the new GUI
+  * [Changed] Improved TTS scrubbing of markdown and unicode characters for more natural speech
+  * [Changed] App saves on exit in new GUI
+  * [Changed] Updated dependencies
+  * [Fixed] Kokoro voice selection now works with both newer and older versions of Kokoro
+  * [Fixed] Fixed broken image path in ReadMe
+  * [Fixed] Better alerts when errors occur
+  * [Fixed] Chat history now has correct spacing
+  * [Fixed] Window placement now correctly saves in new GUI
+  * [Fixed] Sidebar now re-populates when a new chat is added or removed
+  * [Fixed] Fixed major crash preventing Pearl from being opened on Windows
+  * [Fixed] Window resize event no longer triggers when opening other windows from the title bar
+  * [Fixed] Various other bug fixes
+  * [Documentation] Moved LICENSE.txt back to root for github compatibility
+  * [Security] Patched multiple vulnerabilities by updating the urllib3 library & more
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sat, 31 Oct 2026 00:00:00 +0000
+
+pearl-gui (0.4.1) stable; urgency=medium
+
+  * [Added] Chats in the new GUI now feature chat bubbles like in the old GUI
+  * [Added] Windows version is now finally built with Nuitka in standalone mode, greatly increasing speed and reducing file size
+  * [Changed] Dialog boxes now display directly over app rather than in the center of the screen
+  * [Changed] Updating Pearl on Windows no longer prompts to create a desktop icon
+  * [Changed] Now built in standalone mode on Linux, improving launch time
+  * [Changed] Only pearl or ministral models now support tool calls to prevent overuse clogging and slowing down chats
+  * [Changed] App now tracks which version was previously ran
+  * [Changed] Updated app type detection logic
+  * [Changed] Shortened title bar menu options for simplicity
+  * [Changed] Upgraded to Python 3.13.15 on Windows
+  * [Changed] Moved all styling to central styling script
+  * [Changed] Consolidated source code links into about panel
+  * [Changed] Added custom panel for bug reports
+  * [Changed] Updated dependencies
+  * [Fixed] Customtkinter version now treated as independent app for .deb builds
+  * [Fixed] Fixed broken .deb scripts, fixing launcher issues
+  * [Fixed] Fixed password generator bug preventing number strings to be used as integers
+  * [Fixed] Added missing .png for the legacy GUI
+  * [Fixed] xml files now correctly point to the new license / screenshot locations
+  * [Documentation] Moved LICENSE.txt to /docs
+  * [Documentation] Readme moved to docs folder
+  * [Documentation] Entire docs folder now bundled with each release
+  * [Documentation] Updated architecture.md
+  * [Documentation] Updated build.md
+  * [Documentation] Added CONTRIBUTING.md
+  * [Documentation] Added SECURITY.md
+  * [Documentation] Updated bug report and feature request templates
+  * [Documentation] Added dependencies.md
+  * [Documentation] Added all dependencies licenses to /docs/licenses/
+  * [Security] Removed unused nltk dependency with several high level security vulnerabilities
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Tue, 15 Sep 2026 00:00:00 +0000
+
+pearl-gui (0.4.0) stable; urgency=medium
+
+  * [Added] Users can now switch between legacy mode and the modern Qt-based GUI framework (Still in Development - expect bugs)
+  * [Added] Due to a dependency update, the legacy mode scrollable chat window now supports mouse wheel scroll on Linux
+  * [Added] Sha256 Checksums are now published with release notes
+  * [Changed] Settings now use lowercase folder names
+  * [Changed] Upgraded from Python 3.12.3 to Python 3.13.15 on Linux
+  * [Changed] Various Qt-GUI UI improvements
+  * [Changed] Temp files now cache on Linux, speeding up re-launches
+  * [Changed] Windows users upgrading from previous versions no longer have to go through as many pages of the installation wizard each upgrade
+  * [Changed] Window resize logic and cursor detection are now handled much better
+  * [Changed] Updated Tesseract to v5.5.3
+  * [Changed] Updated dependencies
+  * [Fixed] App type is now correctly discovered, fixing restart and update issues
+  * [Fixed] Changed internal 'globals' to 'globs' to fix namespace issues
+  * [Fixed] Fixed AppImage crash issue due to improper binary name
+  * [Fixed] During Windows installs, the application now closes whether or not it responds to graceful shutdown commands - correcting a rare error during the installation process
+  * [Fixed] Fixed extremely slow startup on conditions where Kokoro is installed but not set up properly
+  * [Security] Patched multiple vulnerabilities by updating dependencies
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Fri, 07 Aug 2026 00:00:00 +0000
+
+pearl-gui (0.3.5) stable; urgency=medium
+
+  * [Added] Image upload support
+  * [Added] Tool call support
+  * [Added] Pearl can now generate cryptographically secure passwords
+  * [Added] Binaries for Poppler and Tesseract were added for Windows users, enabling file uploads of scanned PDF's
+  * [Added] Pearl logic for later implementation of custom model
+  * [Added] New file types supported: .jpg, .jpeg, .png, .gif
+  * [Changed] Changed default model to more powerful and slightly larger ministral-3:3b-instruct-2512-q4_K_M
+  * [Changed] Changed attachment icon to more closely fit industry standard
+  * [Changed] Improved prompt and context keywords
+  * [Changed] Attachments now have a file size limit of 50MB
+  * [Changed] Various bug fixes and improvements
+  * [Changed] Updated dependencies
+  * [Fixed] Fixed issue where app state was considered Development even for .deb builds, breaking app restart logic
+  * [Fixed] Pearl's context length is now lower for users with less than 10GB of available RAM, enabling support for lower-end systems
+  * [Fixed] Fixed update download error on Windows
+  * [Deprecated] Context detection is deprecated and will be removed in a later release
+  * [Security] Patched 2 high severity vulnerabilities affecting availability and confidentiality of data in the urllib3 dependency by updating to version 2.7.0
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sat, 30 May 2026 00:00:00 +0000
+
+pearl-gui (0.3.4) stable; urgency=medium
+
+  * [Added] Pearl is now packaged as a .deb file on Linux in addition to AppImage!
+  * [Added] Supports the following file types: .eml, .zig, .nim, .erl, .ex, .exs, .sol, .vue, .svelte, .tf, .tfvars, .f, .f90, .asm, .s, .cmake, .gradle, .m, .mm, .vimrc, .inputrc, .npmrc, .nvmrc, .yarnrc, .eslintrc, .prettierrc, .babelrc, .pylintrc, .flake8, .gemrc, .docx
+  * [Changed] Tripled maximum character length for file uploads
+  * [Changed] Rewrote chat logic to work with PySide6 when the new GUI framework is ready
+  * [Changed] Update feature now detects and separates between .deb and .AppImage for Linux users
+  * [Fixed] Fixed bug preventing chats from being deleted
+  * [Fixed] Added missing copyright to Windows setup file metadata
+  * [Fixed] Fixed broken Beta update channel
+  * [Fixed] Restored previous chats functionality from pre-beta version
+  * [Fixed] Fixed issue where .deb users could not update from beta releases to the next stable release without uninstalling first
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sat, 09 May 2026 00:00:00 +0000
+
+pearl-gui (0.3.3) stable; urgency=medium
+
+  * [Added] Added 12 new prompts
+  * [Added] Pearl now uses maximum context length by default, enabling much longer conversations
+  * [Added] Added token count checks with warnings if conversation exceeds maximum length
+  * [Added] Thinking models are now supported
+  * [Added] Added new documentation for listing supported file types
+  * [Added] Added beta release channel
+  * [Added] Pearl now supports the following file types as attachments: .repo, .htm, .java, .xhtml, .scss, .sass, .less, .vbs, .asp, .ipynb, .editorconfig, .htaccess, .dockerignore, .bashrc, .bash_aliases, .bash_history, .lynxrc, .bash_logout, .gitconfig, .python_history, .profile, .taskrc, .selected_editor, .steampid, .sweeprc, .sweeptimes, .update-timestamp, .wget-hsts, .windows-serial, .xinputrc, .xsession-errors, .zshrc, .lesshst, .desktop, .pid, .directory, .adm, .admx, .adml
+  * [Changed] Added restart prompt when saving settings which require app restart to apply
+  * [Changed] Added startup hash check for prompts file
+  * [Changed] Pearl now closes much faster when exiting the app
+  * [Changed] Improved context detection logic
+  * [Changed] Various UI improvements
+  * [Fixed] Fixed major bug preventing system prompt from changing via context detection
+  * [Fixed] File attachments which exceed maximum tokens for the active model are now rejected
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Tue, 21 Apr 2026 00:00:00 +0000
+
+pearl-gui (0.3.2) stable; urgency=medium
+
+  * [Added] Added documentation: Architecture, Build Instructions, Roadmap, Usage
+  * [Added] Improved context detection via adding more keywords
+  * [Added] Added Debian folder structure for future .deb builds
+  * [Added] Added default model download script for Windows users when no model is available but Ollama is running
+  * [Added] Pearl on Windows is now signed with an officially recognized code signing certificate
+  * [Added] Added simple Docker and Kokoro installation for Windows users
+  * [Changed] Reorganized project structure
+  * [Changed] Updated Dependencies
+  * [Changed] Updated ReadMe
+  * [Fixed] Fixed crash when trying to report a bug
+  * [Fixed] Fixed various crashes resulting from QT-based message boxes
+  * [Fixed] General stability & UI improvements
+  * [Security] Patched moderate level cryptography vulnerability which allowed buffer overflow attacks in certain scenarios
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Mon, 13 Apr 2026 00:00:00 +0000
+
+pearl-gui (0.3.1) stable; urgency=medium
+
+  * [Added] Added metadata to Windows build
+  * [Added] Added .gitignore file + helper script for faster builds
+  * [Changed] Reorganized scripts for clarity: icons.py, version.py, vars.py
+  * [Changed] Improved RAM check when loading models
+  * [Changed] Updated Dependencies
+  * [Fixed] Fixed critical error where the model selector crashed the UI on startup for some users
+  * [Fixed] Fixed build issue where pdfplumber's dependency chain was breaking requirements.txt
+  * [Fixed] Pearl is now built with Pyinstaller again on Windows, sacrificing speed but improving compatibility with Windows Defender
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sun, 29 Mar 2026 00:00:00 +0000
+
+pearl-gui (0.3.0) stable; urgency=medium
+
+  * [Added] Networking: users can now utilize multiple devices for chats, title generation, & context detection
+  * [Added] Pearl is now fully integrated into the desktop environment for Windows users
+  * [Added] Context detection toggle now available in settings
+  * [Added] Pearl now generates chat titles
+  * [Added] Chat title generation toggle available in settings
+  * [Added] Added optional wizard to about settings
+  * [Added] Added bug report button in about settings
+  * [Added] .pdf files are now supported in file attachments
+  * [Changed] Greatly improved context detection logic and keywords
+  * [Changed] Context detection now runs in a separate thread, improving chat speed
+  * [Changed] Converted all convertable message boxes to PySide6
+  * [Changed] Updated About page
+  * [Changed] Updated Dependencies
+  * [Changed] Updated ReadME
+  * [Fixed] Added dependency check and installer script for Linux systems missing libxb-cursor0
+  * [Fixed] Fixed major bug where Linux systems without Kokoro installed would crash
+  * [Fixed] Toasts now correctly display when selecting models
+  * [Fixed] General stability improvements
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Tue, 17 Mar 2026 00:00:00 +0000
+
+pearl-gui (0.2.5) stable; urgency=medium
+
+  * [Added] Added button underneath assistant messages to stop ongoing TTS
+  * [Added] Added stats button under assistant messages which shows token count
+  * [Added] appimage.xml better integrates AppImage into Linux desktop environments
+  * [Added] Windows build is now signed with a self-signed certificate
+  * [Changed] Updater now brings you directly to the correct download, not the generic new release page
+  * [Changed] Switched updater from outdated tkinter framework to modern PySide6
+  * [Changed] Updater now shows latest release notes so users can see what's new before downloading
+  * [Changed] Updated file attachment box to PySide6, greatly improving UX, especially for Linux users
+  * [Changed] Updated Dependencies
+  * [Fixed] Selecting a conversation from the sidebar now switches to the chat page
+  * [Fixed] Creating a new chat now correctly scrolls to the top of the chat frame
+  * [Fixed] Pearl now checks thread count and aborts excessive actions to increase stability
+  * [Fixed] Fixed bug stopping models from being unloaded via the model settings tab
+  * [Fixed] Pearl now correctly shuts down logging and both roots on exit
+  * [Fixed] General stability improvements
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Fri, 13 Mar 2026 00:00:00 +0000
+
+pearl-gui (0.2.4) stable; urgency=medium
+
+  * [Added] Pearl is now pre-compiled to C on Windows (in addition to Linux), greatly improving speed for all users
+  * [Added] Roughly tripled the number of accepted filetypes for attachments: .rst, .adoc, .tex, .org, .conf, .js, .sql, .go, .rs, .php, .cpp, .c, .h, .cs, .kt, .swift, .dart, .ts, .tsx, .jsx, .rb, .pl, .lua, .scala, .hs, .jl, .yml, .env, .r, .text, .asc, .properties, .m3u, ,.lst, .list, .gitignore, .gitattributes
+  * [Added] Greatly improved default TTS functionality:
+  * [Added] Added icon for Windows users
+  * [Changed] Switched theme and context checks to more effective hashing method, ensuring proper values
+  * [Changed] Improved code organization for certain features
+  * [Changed] Made Kokoro voice options easier to read
+  * [Changed] Updated build instructions in ReadME
+  * [Changed] Updated Dependencies
+  * [Fixed] Fixed bug where pressing enter too many times in a row would disable sending messages
+  * [Fixed] Improved chat behavior logic for enter press
+  * [Fixed] Impoved stability for context detection and file attachments
+  * [Fixed] Window now draws widgets before displaying, reducing UI errors
+  * [Fixed] New chat button now maps to the chat page as users would expect
+  * [Fixed] Eliminated unnecessary chat history rebuilds, improving speed
+  * [Fixed] Sidebar now populates chat history on startup, reducing loading time on first click
+  * [Fixed] General UI and stability improvements
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sat, 07 Mar 2026 00:00:00 +0000
+
+pearl-gui (0.2.3) stable; urgency=medium
+
+  * [Added] Added interactive install for Docker for Debian and Ubuntu users
+  * [Added] Added interactive install for Kokoro for Linux users
+  * [Added] Added uninstall buttons for Docker (Windows + Linux) and Kokoro (Linux Only)
+  * [Added] Added factory reset button for all Pearl data
+  * [Added] Added more granular checks for Linux-based OS's
+  * [Added] Pearl now hashes shell files at startup to ensure updated versions are used
+  * [Added] Logs Python version at startup
+  * [Added] Added language selection (English only for now)
+  * [Changed] Better widget refreshing to prevent locked up GUI on first setup
+  * [Changed] Refined Kokoro voice list to reflect language choice
+  * [Changed] Updated README
+  * [Changed] Updated Dependencies
+  * [Fixed] General stability and UI improvements
+  * [Fixed] Better logging for chat window GUI errors
+  * [Fixed] Initial debug logging added for CPU temp polling on Windows
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Tue, 03 Mar 2026 00:00:00 +0000
+
+pearl-gui (0.2.2) stable; urgency=medium
+
+  * [Added] Optional update check, prompts to download most recent version from GitHub if enabled
+  * [Added] Prompts to download default model if not found (optional)
+  * [Added] Added Ollama Uninstall button in Advanced Settings
+  * [Changed] Defaults to llama3.2:latest if chosen model is not found
+  * [Changed] TTS now plays fully in a separate thread, freeing the GUI during chats
+  * [Changed] Improved markdown scrubbing from assistant responses
+  * [Changed] Updated README
+  * [Fixed] Fixed major bug where each message was treated as a new conversation when save chats was toggled off
+  * [Fixed] Fixed broken default TTS on Linux
+  * [Fixed] Cleaned up logs
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sat, 28 Feb 2026 00:00:00 +0000
+
+pearl-gui (0.2.1) stable; urgency=medium
+
+  * [Added] Added interactive install for Ollama, greatly speeding up initial setup
+  * [Added] Added Docker check on startup, bypassing slow API calls to Kokoro and greatly speeding up application start
+  * [Added] Added disk space check to ensure storage requirements are met
+  * [Added] Added open chats & open config buttons in advanced settings
+  * [Changed] Improved startup logic for testing connection to Ollama, speeding up application start time
+  * [Changed] Improved build instructions in the README
+  * [Changed] Updated dependencies
+  * [Changed] About page now wrapped in a scrollable frame for better readability
+  * [Fixed] Initial hardware check now correctly parses L3 cache on Windows and Linux
+  * [Fixed] GPU checks made more robust, no longer fill logs on failure
+  * [Fixed] CPU temp check skips on Windows, speeding up application start
+  * [Fixed] Settings images correctly display only when a feature is available
+  * [Fixed] Setup page buttons correctly disable when dependencies are already installed
+  * [Fixed] Fixed major error where essential files didn't copy to their correct location
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Wed, 25 Feb 2026 00:00:00 +0000
+
+pearl-gui (0.2.0) stable; urgency=medium
+
+  * [Added] Pearl is now compiled to C, greatly improving speed and performance (Linux Only)
+  * [Added] CHANGELOG.md file added to better document changes
+  * [Added] Added startup check to sanitize context detection rules when values are missing or nonconforming
+  * [Changed] Moved Kokoro test to settings page GUI build to speed up launch
+  * [Changed] Improved readability of the in-app changelog page
+  * [Changed] Brought much closer to PEP8 compliance
+  * [Changed] Updated Dependencies
+  * [Changed] Updated README
+  * [Deprecated] Removed old spec file used for building via Pyinstaller on Linux
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sun, 22 Feb 2026 00:00:00 +0000
+
+pearl-gui (0.1.12) stable; urgency=medium
+
+  * [Added] Added startup checks which analyze and sanitize corrupted values and files
+  * [Added] Draws window in the center of the screen when opening the program for the first time
+  * [Added] Added bug report icon to top bar that opens default email application
+  * [Added] Added delete all chats button in settings
+  * [Added] Added factory reset option upon GUI failure
+  * [Added] Added paperclip icon underneath user messages to indicate a file attachment
+  * [Added] Added icons to settings pages
+  * [Changed] Improved logic for opening the logs folder on Windows
+  * [Changed] Normalized buttons across operating systems with updated icons
+  * [Changed] Moved loading logic to new load_settings.py script
+  * [Changed] General stability & UI improvements
+  * [Changed] Updated dependencies
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sun, 01 Feb 2026 00:00:00 +0000
+
+pearl-gui (0.1.11) stable; urgency=medium
+
+  * [Added] Dynamic prompt switching with context model enabled
+  * [Added] Added model name underneath assistant messages
+  * [Added] Added time groups to chat history view
+  * [Added] Added start/end times to assistant messages
+  * [Added] Added view logs button to advanced tab
+  * [Added] Added github button to about tab
+  * [Added] Remembers window placement for more consistent user experience
+  * [Changed] File attachment paths are logged for each message
+  * [Changed] Minor bug fixes and improvements
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Tue, 30 Dec 2025 00:00:00 +0000
+
+pearl-gui (0.1.10) stable; urgency=medium
+
+  * [Added] Supports attachments for filetypes: .txt, .csv, .json, .py, .pyw, .log, .ini, .cfg, .xml, .sh, .bat, .ps1, .md, .tsv, .toml, .yaml, .html, .css, .spec
+  * [Added] Added experimental underlying context model choice
+  * [Added] Copy button added to messages
+  * [Added] New chat button added to the top bar
+  * [Added] Internal logging for each chat message's token count
+  * [Added] Added tooltips
+  * [Changed] Separated default settings from development settings for a more consistent default user experience
+  * [Changed] Minor bug fixes and improvements
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sun, 28 Dec 2025 00:00:00 +0000
+
+pearl-gui (0.1.9) stable; urgency=medium
+
+  * [Added] Functional chat history introduced
+  * [Added] Added audio output selection (Linux Only)
+  * [Changed] Minor bug fixes and improvements
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Fri, 19 Dec 2025 00:00:00 +0000
+
+pearl-gui (0.1.8) stable; urgency=medium
+
+  * [Added] Ships as AppImage for Linux users
+  * [Added] Added progress bar for slow startup scenarios
+  * [Added] Added program icon
+  * [Added] Added sidebar for later chat history implementation
+  * [Added] Added changelog page
+  * [Added] Moved startup logic to new script
+  * [Added] Added context detection logging
+  * [Changed] Minor bug fixes and improvements
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Mon, 08 Dec 2025 00:00:00 +0000
+
+pearl-gui (0.1.7) stable; urgency=medium
+
+  * [Added] Added about page
+  * [Changed] Total overhaul of main chat UI
+  * [Changed] Total overhaul of setup page
+  * [Changed] Minor bug fixes and improvements
+  * [Changed] Brought closer to PEP8 compliance
+  * [Deprecated] Lost markdown text (not supported by Custom Tkinter)
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sun, 07 Dec 2025 00:00:00 +0000
+
+pearl-gui (0.1.6) stable; urgency=medium
+
+  * [Added] Converted entire GUI to Custom Tkinter
+  * [Added] Added 3 new themes
+  * [Changed] Major UI overhaul
+  * [Changed] Improved folder path detection on Windows systems
+  * [Changed] Minor bug fixes and improvements
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Fri, 05 Dec 2025 00:00:00 +0000
+
+pearl-gui (0.1.5) stable; urgency=medium
+
+  * [Added] Added threading for more responsive UI during chats
+  * [Added] Added initial greeting
+  * [Added] Added model and hardware checks for later implementation
+  * [Added] Optional save chats toggle
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Tue, 02 Dec 2025 00:00:00 +0000
+
+pearl-gui (0.1.4) stable; urgency=medium
+
+  * [Added] Added universal cross-platform default TTS
+  * [Added] Queries CPU/RAM/GPU data for logging & error handling
+  * [Changed] UI improvements
+  * [Changed] General error handling improvements
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sun, 30 Nov 2025 00:00:00 +0000
+
+pearl-gui (0.1.3) stable; urgency=medium
+
+  * [Added] Added support for markdown italics, bold, and strike-through
+  * [Added] Improved TTS by removing italics, bold, and strike-through markdown from speech
+  * [Changed] Updated fonts for Windows users
+  * [Changed] Removed unused query_ollama function, reducing code size
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sat, 29 Nov 2025 00:00:00 +0000
+
+pearl-gui (0.1.2) stable; urgency=medium
+
+  * [Added] Added TTS with dozens of voices (requires Kokoro)
+  * [Added] Added dynamic settings updates
+  * [Changed] Skips initial Ollama API requests when Ollama is not found, speeding up initial load for systems without Ollama
+  * [Fixed] Suppressed extra requests debug messages, reducing log spam
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Fri, 28 Nov 2025 00:00:00 +0000
+
+pearl-gui (0.1.1) stable; urgency=medium
+
+  * [Added] Added requirements.txt with dependencies for easier builds
+  * [Added] Added rotating log files
+  * [Added] Added setup instructions for users without Ollama installed
+  * [Added] Added Windows 10/11 Support
+  * [Changed] Improved error handling
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Thu, 27 Nov 2025 00:00:00 +0000
+
+pearl-gui (0.1.0) stable; urgency=medium
+
+  * [Added] AI chat window
+  * [Added] Cosmic Sky & Pastel Green themes
+  * [Added] View models list & differ between loaded/not loaded to memory
+  * [Added] Load, unload, select specific models
+  * [Added] Persistent chat history per session
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Tue, 25 Nov 2025 00:00:00 +0000

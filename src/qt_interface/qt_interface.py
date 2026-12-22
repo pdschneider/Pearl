@@ -28,6 +28,7 @@ from src.qt_interface.qt_chat_page import (
 )
 from src.utils.icons import load_qt_icons
 from src.utils.qt_save import save_qt_settings
+from src.qt_interface.qt_styling import dark
 
 
 class WindowResizeEventFilter(QObject):
@@ -187,6 +188,9 @@ def create_qt_interface(globs):
 
     # Load Icons
     load_qt_icons(globs)
+
+    # Set Main Styling
+    globs.app.setStyleSheet(dark.main_background)
 
     # Title Bar
     title_bar = TitleBar(globs.window)

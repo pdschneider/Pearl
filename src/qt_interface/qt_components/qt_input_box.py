@@ -6,10 +6,11 @@ import sounddevice as sd
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QFrame, QComboBox, QTextEdit,
-    QLabel
+    QLabel, QSizePolicy, QGraphicsDropShadowEffect,
+    QListView
 )
-from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QFont
+from PySide6.QtCore import (Qt, QTimer, QPropertyAnimation, QEasingCurve)
+from PySide6.QtGui import QFont, QColor
 from src.managers.chat_manager import send_message
 from src.qt_interface.qt_styling import dark
 from src.managers.attachments import attach_file
@@ -89,6 +90,32 @@ class InputBox(QTextEdit):
 
         send_message(self.globs, {"add_bubble": self.globs.add_bubble})
 
+    def _animate_glow(self, to_radius):
+        anim = self.globs.input_glow_anim
+        anim.stop()
+        anim.setStartValue(self.globs.input_glow.blurRadius())
+        anim.setEndValue(to_radius)
+        anim.start()
+
+        border = "#7E57C2" if to_radius else "#35353d"
+        self.globs.input_glow.parent().setStyleSheet(
+            f"""
+            QFrame {{
+                background-color: #26262b;
+                border: 1px solid {border};
+                border-radius: 10px;
+            }}
+            """
+        )
+
+    def focusInEvent(self, event):
+        super().focusInEvent(event)
+        self._animate_glow(14)
+
+    def focusOutEvent(self, event):
+        super().focusOutEvent(event)
+        self._animate_glow(0)
+
 
 def handle_send_click(globs):
     """Toggles between send and stop depending on streaming state."""
@@ -112,11 +139,11 @@ def update_send_button_visibility(globs):
 def create_input_area(globs):
     """Creates a unified input area with text box + toolbar row inside one rounded container."""
     globs.show_attachment_chip = show_attachment_chip  # registered like add_bubble
-    input_widget = QWidget()
 
     input_widget = QWidget()
     outer_layout = QVBoxLayout(input_widget)
-    outer_layout.setContentsMargins(0, 0, 0, 0)
+    input_widget.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)
+    outer_layout.setContentsMargins(8, 8, 8, 8)
     outer_layout.setSpacing(0)
 
     # Single unified rounded container
@@ -124,12 +151,30 @@ def create_input_area(globs):
     input_container.setStyleSheet(
         """
         QFrame {
-            background-color: #2b2b2b;
-            border: 1px solid #3a3a3a;
-            border-radius: 12px;
+            background-color: #26262b;
+            border: 1px solid #35353d;
+            border-radius: 10px;
+        }
+        QFrame {
+            background-color: #26262b;
+            border: 1px solid #35353d;
+            border-radius: 10px;
         }
         """
     )
+
+    # Glow Effect
+    glow = QGraphicsDropShadowEffect(input_container)
+    glow.setBlurRadius(0)
+    glow.setColor(QColor(126, 87, 194, 180))  # #7E57C2
+    glow.setOffset(0, 0)
+    input_container.setGraphicsEffect(glow)
+
+    globs.input_glow = glow
+    globs.input_glow_anim = QPropertyAnimation(glow, b"blurRadius", input_container)
+    globs.input_glow_anim.setDuration(180)
+    globs.input_glow_anim.setEasingCurve(QEasingCurve.OutCubic)
+
     container_layout = QVBoxLayout(input_container)
     container_layout.setContentsMargins(8, 8, 8, 8)
     container_layout.setSpacing(0)
@@ -205,8 +250,56 @@ def create_input_area(globs):
 
     # Model selector (right of TTS toggle)
     globs.model_combo = QComboBox()
-    globs.model_combo.setMinimumWidth(140)
-    globs.model_combo.setStyleSheet(dark.combobox)
+    globs.model_combo.setView(QListView())
+    def _fit_combo(combo):
+        fm = combo.fontMetrics()
+        text = combo.currentText() or "xxxxxxxxxxxx"
+        combo.setFixedWidth(fm.horizontalAdvance(text) + 26)
+
+    _fit_combo(globs.model_combo)
+    globs.model_combo.currentIndexChanged.connect(lambda: _fit_combo(globs.model_combo))
+    globs.model_combo.setStyleSheet("""
+        QComboBox {
+            background-color: transparent;
+            border: none;
+            color: #CFCFCF;
+            padding: 3px 4px;
+            font-size: 13px;
+        }
+        QComboBox:hover {
+            color: #F2F2F2;
+        }
+        QComboBox::drop-down {
+            border: none;
+        }
+        QComboBox QAbstractItemView {
+            background-color: #26262b;
+            color: #CFCFCF;
+            selection-background-color: #7E57C2;
+            selection-color: white;
+            border: 1px solid #35353d;
+            outline: none;
+        }
+        QComboBox QAbstractItemView::item:hover {
+            background-color: rgba(126, 87, 194, 0.35);
+            color: white;
+        }
+        QComboBox QAbstractItemView::item:selected {
+            background-color: #7E57C2;
+            color: white;
+        }
+        QListView::item:hover {
+            background-color: rgba(126, 87, 194, 0.35);
+            color: white;
+        }
+        QListView::item:selected {
+            background-color: #7E57C2;
+            color: white;
+        }
+        QListView::item {
+            padding: 5px 8px;
+        }
+    """)
     globs.model_combo.setToolTip("Active chat model")
     toolbar_layout.addWidget(globs.model_combo)
 

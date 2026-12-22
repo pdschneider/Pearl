@@ -73,6 +73,13 @@ class Globs:
         self.attach_button = None
         self.tts_button = None
         self.password_generator_checkbox = None
+        self.ignore_vram_checkbox = None
+        self.chat_main_layout = None
+        self.chat_column = None
+        self.render_bubbles_checkbox = None
+        self.chat_scroll_area = None
+        self.auto_scroll_checkbox = None
+        self.search_wikipedia_checkbox = None
 
         # Thread Locks
         self.speaking_lock = threading.Lock()
@@ -122,6 +129,7 @@ class Globs:
         self.kokoro_web_download_button = None
 
         # Icons
+        self.logo = None
         self.hamburger_icon = None
         self.settings_icon = None
         self.new_chat_icon = None
@@ -232,6 +240,10 @@ class Globs:
         self.current_response_id = None
         self.os_name = platform.system()
 
+        # Updater
+        self.update_downloaded = None
+        self.update_path = None
+
     def refresh_globs(self):
         """Reloads all settings from disk and updates the class."""
         settings = load_settings()
@@ -268,9 +280,13 @@ class Globs:
         self.dynamic_window_size = settings.get("dynamic_window_size", True)
         self.legacy_mode = settings.get("legacy_mode", False)
         self.previous_version = settings.get("previous_version", "0.1.0")
+        self.ignore_vram = settings.get("ignore_vram", False)
+        self.render_bubbles = settings.get("render_bubbles", False)
+        self.auto_scroll = settings.get("auto_scroll", True)
 
         # Variables from tools
         self.password_generator = tools.get("password_generator", False)
+        self.search_wikipedia = tools.get("search_wikipedia", False)
 
 
 def apply_theme(name: str) -> None:

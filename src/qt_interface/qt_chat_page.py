@@ -32,7 +32,21 @@ class AutoHeightBrowser(QTextBrowser):
 
     def _update_height(self):
         doc = self.document()
-        max_width = 600
+        # max_width sets the horizontal size of each chat bubble;
+        # should align with content_column.setMaximumWidth minus margins
+        holder = self.parentWidget()
+        area = None
+        p = holder
+        for _ in range(4):
+            if p is None:
+                break
+            if hasattr(p, "viewport"):
+                area = p
+                break
+            p = p.parentWidget()
+        # Calculate scrollbar
+        bar = area.verticalScrollBar().width() if area else 0
+        max_width = max(200, (area.width() - bar - 30) if area else 770)
         doc.setTextWidth(max_width)
         natural_width = math.ceil(doc.idealWidth()) + 2
         target_width = min(natural_width, max_width)
@@ -57,6 +71,14 @@ def create_chat_page(globs):
     main_layout = QVBoxLayout(chat_page)
     main_layout.setContentsMargins(10, 10, 10, 10)
     main_layout.setSpacing(10)
+    main_layout.setAlignment(Qt.AlignHCenter)
+
+    # Centered column so chat + input stay grouped and don't stretch on wide windows
+    content_column = QWidget()
+    content_column.setMaximumWidth(800)
+    column_layout = QVBoxLayout(content_column)
+    column_layout.setContentsMargins(0, 0, 0, 0)
+    column_layout.setSpacing(10)
 
     # Chat Area
     scroll_area = QScrollArea()
@@ -68,12 +90,14 @@ def create_chat_page(globs):
 
     # Container for messages
     chat_content = QWidget()
+    chat_content.setStyleSheet("background-color: transparent;")
     chat_layout = QVBoxLayout(chat_content)
     chat_layout.setSpacing(15)
     chat_layout.addStretch(1)
 
     scroll_area.setWidget(chat_content)
-    main_layout.addWidget(scroll_area, stretch=1)
+    globs.chat_scroll_area = scroll_area
+    column_layout.addWidget(scroll_area, stretch=1)
 
     # Input Area
     globs.input_widget = create_input_area(globs)
@@ -93,12 +117,14 @@ def create_chat_page(globs):
 
     globs.model_combo.currentIndexChanged.connect(on_model_changed)
 
-    main_layout.addWidget(input_widget)
+    column_layout.addWidget(input_widget)
 
     # Store references on globs so we can access them later from other functions
-    globs.chat_main_layout = main_layout
+    globs.chat_main_layout = column_layout
     globs.chat_area_layout = chat_layout
     globs.chat_content = chat_content
+
+    main_layout.addWidget(content_column)
 
     return chat_page
 
@@ -107,7 +133,10 @@ def add_bubble(globs, role, text, model=None):
     """Creates a message bubble in the chat area."""
     # Create a frame for the bubble
     bubble_frame = QFrame()
-    bubble_frame.setStyleSheet("background-color: #3a3a3a; border-radius: 8px;")
+    if role == "user" or globs.render_bubbles:
+        bubble_frame.setStyleSheet("background-color: #2f2f33; border-radius: 8px;")
+    else:
+        bubble_frame.setStyleSheet("background: transparent; border: none;")
     
     # Layout for the bubble
     bubble_layout = QVBoxLayout(bubble_frame)

@@ -21,9 +21,8 @@ except Exception as e:
 
 def start_new_conversation(globs):
     """Reverts variables for a new conversation."""
-    if not globs.legacy_mode:
-        # Stop sound
-        sd.stop()
+    # Stop any currently playing sound
+    sd.stop()
 
     globs.conversation_history = []
     globs.chat_history = globs.conversation_history

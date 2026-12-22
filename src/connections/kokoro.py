@@ -89,19 +89,12 @@ def install_kokoro(globs):
     # Return early if Kokoro is already up and running
     if globs.kokoro_active:
         logging.warning(f"Kokoro is already up and running - no need to install!")
-        if not globs.legacy_mode:
-            QMessageBox.warning(
-                globs.window,
-                "Kokoro Already Installed",
-                f"Kokoro is already active and running. No need to install!",
-                QMessageBox.StandardButton.Ok,
-                QMessageBox.StandardButton.Ok)
-            return
-        else:
-            messagebox.showwarning(
-                parent=globs.root,
-                title="Kokoro Already Installed",
-                message="Kokoro is already active and running. No need to install!")
+        QMessageBox.warning(
+            globs.window,
+            "Kokoro Already Installed",
+            f"Kokoro is already active and running. No need to install!",
+            QMessageBox.StandardButton.Ok,
+            QMessageBox.StandardButton.Ok)
         return
 
     # Check if Docker is up and running

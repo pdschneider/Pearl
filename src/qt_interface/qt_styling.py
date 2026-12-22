@@ -2,6 +2,26 @@
 from types import SimpleNamespace
 
 dark = SimpleNamespace(
+    main_background = """
+        QMainWindow, QWidget#centralWidget, QStackedWidget { background-color: #0d0d0d; }
+    """,
+    top_bar_buttons = """
+        QPushButton {
+            background-color: transparent;
+            color: #CFCFCF;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            padding: 0px;
+        }
+        QPushButton:hover {
+            background-color: rgba(75, 46, 131, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #F2F2F2;
+        }
+        QPushButton:pressed {
+            background-color: rgba(75, 46, 131, 0.55);
+        }
+    """,
     scroll_area = """
         QScrollArea#chatScrollArea { border: none; background-color: transparent; }
         QScrollBar#chatScrollBar:vertical { background-color: #2b2b2b; width: 10px; border-radius: 5px; margin: 0; }

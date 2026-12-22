@@ -17,6 +17,13 @@ from datetime import datetime
 from PySide6.QtCore import QTimer
 
 
+def _scroll_chat_to_bottom(globs):
+    area = getattr(globs, "chat_scroll_area", None)
+    if area:
+        bar = area.verticalScrollBar()
+        bar.setValue(bar.maximum())
+
+
 # Chat Functions
 def send_message(globs, ui_elements):
     """Sends queries to the LLM."""
@@ -70,10 +77,7 @@ def send_message(globs, ui_elements):
     model = globs.active_model
 
     # Strip whitespace from entry box contents
-    if not globs.legacy_mode:
-        clean_text = globs.input_box.toPlainText().strip()
-    else:
-        clean_text = globs.input_box.get("1.0", "end").strip()
+    clean_text = globs.input_box.toPlainText().strip()
 
     # Append file attachment contents to user text if applicable
     if not clean_text and globs.file_attachment:
@@ -99,16 +103,14 @@ def send_message(globs, ui_elements):
 
     # Add bubble
     ui_elements["add_bubble"](globs, role="user", text=clean_text)
+    QTimer.singleShot(10, lambda: _scroll_chat_to_bottom(globs))
 
     # Delete entry box contents
-    if not globs.legacy_mode:
-        globs.input_box.clear()
-        # If we're on the landing page, flip to the chat view
-        flip = getattr(globs, "switch_to_chat_page", None)
-        if flip:
-            flip(globs)
-    else:
-        globs.input_box.delete("1.0", "end")
+    globs.input_box.clear()
+    # If we're on the landing page, flip to the chat view
+    flip = getattr(globs, "switch_to_chat_page", None)
+    if flip:
+        flip(globs)
 
     # Reset file attachment to None
     globs.file_attachment = None
@@ -156,15 +158,8 @@ def send_message(globs, ui_elements):
         globs.show_attachment_chip(globs, None)
 
     # Toggle button to stop mode
-    if globs.legacy_mode:
-        globs.send_button.configure(
-            text=None,
-            image=globs.stop_icon,
-            command=lambda: globs.cancel_event.set()
-            if globs.cancel_event else None)
-    else:
-        globs.send_button.setText("■")
-        globs.send_button.setVisible(True)
+    globs.send_button.setText("■")
+    globs.send_button.setVisible(True)
     tokens = 0
 
     def pull_response(user_text):
@@ -192,8 +187,10 @@ def send_message(globs, ui_elements):
                             logging.debug(f"CPU Temp: {temp}C")
 
                     # Final clean markdown render
-                    if globs.assistant_label and not globs.legacy_mode:
+                    if globs.assistant_label:
                         globs.assistant_label.setMarkdown(globs.assistant_message)
+                        if globs.auto_scroll:
+                            _scroll_chat_to_bottom(globs)
 
                     # TTS
                     play_tts(globs, text=scrub_for_tts(globs.assistant_message))
@@ -240,14 +237,11 @@ def send_message(globs, ui_elements):
                     # Accumulate raw response (markdown intact)
                     if isinstance(item, str):
                         globs.assistant_message += item
+                        if globs.auto_scroll:
+                            _scroll_chat_to_bottom(globs)
                     if globs.assistant_label:
-                        if not globs.legacy_mode:
-                            globs.assistant_label.setMarkdown(
-                                globs.assistant_message)
-                        else:
-                            globs.assistant_label.configure(
-                                text=globs.assistant_message)
-                            globs.chat_frame._parent_canvas.yview_moveto(1.0)
+                        globs.assistant_label.setMarkdown(
+                            globs.assistant_message)
 
         except queue.Empty:
             pass
@@ -256,9 +250,6 @@ def send_message(globs, ui_elements):
             globs.still_streaming = False
             return
 
-        if not globs.legacy_mode:
-            QTimer.singleShot(20, lambda: pull_response(user_text))
-        else:
-            globs.root.after(20, lambda: pull_response(user_text))
+        QTimer.singleShot(20, lambda: pull_response(user_text))
 
     pull_response(user_text)

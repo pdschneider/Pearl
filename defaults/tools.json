@@ -1,3 +1,4 @@
 {
-    "password_generator": false
+    "password_generator": false,
+    "search_wikipedia": false
 }

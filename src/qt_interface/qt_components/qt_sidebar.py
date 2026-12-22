@@ -27,7 +27,7 @@ def create_sidebar(globs):
     sidebar = QWidget()
     sidebar.setFixedWidth(250)
     sidebar.setAutoFillBackground(True)
-    sidebar.setStyleSheet("background-color: rgb(43, 43, 43);") 
+    sidebar.setStyleSheet("background-color: #1a1a1a;")
 
     # Main vertical layout
     layout = QVBoxLayout(sidebar)
@@ -43,6 +43,7 @@ def create_sidebar(globs):
     hamburger_btn = QPushButton("☰")
     hamburger_btn.setFixedSize(40, 40)
     hamburger_btn.setCursor(Qt.PointingHandCursor)
+    hamburger_btn.setStyleSheet(dark.top_bar_buttons)
     hamburger_btn.clicked.connect(lambda: toggle_sidebar(globs, sidebar))
     buttons_layout.addWidget(hamburger_btn)
 
@@ -50,6 +51,7 @@ def create_sidebar(globs):
     new_chat_btn = QPushButton("✎  New Chat")
     new_chat_btn.setFixedSize(100, 40)
     new_chat_btn.setCursor(Qt.PointingHandCursor)
+    new_chat_btn.setStyleSheet(dark.top_bar_buttons)
     new_chat_btn.clicked.connect(lambda: start_new_conversation(globs))
     new_chat_btn.clicked.connect(lambda: refresh_chat_page(globs))
     new_chat_btn.clicked.connect(lambda: switch_to_new_chat_page(globs))
@@ -68,8 +70,9 @@ def create_sidebar(globs):
 
     # Scroll area for chat entries
     scroll_area = QScrollArea()
+    scroll_area.setFrameShape(QScrollArea.Shape.NoFrame)
     scroll_area.setWidgetResizable(True)
-    scroll_area.setStyleSheet("border: none; background-color: transparent;")
+    scroll_area.setStyleSheet(dark.scroll_area + dark.scrollbar)
     
     # Create scroll content widget
     scroll_content = QWidget()
@@ -91,7 +94,7 @@ def create_sidebar(globs):
     settings_btn = QPushButton("⚙  Settings")
     settings_btn.setFixedSize(100, 40)
     settings_btn.setCursor(Qt.PointingHandCursor)
-    settings_btn.setStyleSheet(dark.settings_button)
+    settings_btn.setStyleSheet(dark.top_bar_buttons)
     settings_btn.clicked.connect(lambda: toggle_settings_panel(globs))
     layout.addWidget(settings_btn)
 
@@ -256,11 +259,11 @@ def populate_sidebar_history(globs):
             entry.setStyleSheet(
                 """
                 QWidget {
-                    background-color: #3a3a3a;
+                    background-color: transparent;
                     border-radius: 6px;
                 }
                 QWidget:hover {
-                    background-color: #454545;
+                    background-color: #2f2f33;
                 }
                 """
             )

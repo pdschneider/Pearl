@@ -2,6 +2,30 @@
 
 All notable changes to **Pearl** will be located in this file.
 
+## [0.4.4] - 2026-12-21
+
+This update features a major visual overhaul as well as grants Pearl the ability to query Wikipedia for information to give more accurate responses. It also adds new options like a VRAM override and toggling between chat bubbles and auto-scrolling.
+
+### 🌟 New
+- Ignore VRAM option now available in settings, allowing a combined RAM + VRAM to determine context length
+- Major visual theme overhaul
+- Pearl can now optionally query Wikipedia for more accurate responses
+- Users can now add or remove chat bubbles from Pearl's messages
+- Users can now choose whether the chat area scrolls to the bottom as Pearl types
+- Debian builds now have their own internal changelog
+- The updater has been improved with in-app downloads, a progress bar, and various other UI improvements
+- Legacy mode has been completely removed from the app
+- Pearl now supports .webp files
+
+### ⚙️ Changed
+- Chat bubbles and input box are now center aligned
+- Further improved context length detection based on VRAM/RAM
+- Logs now always generate with correct permissions on Linux
+- Updated dependencies
+
+### 🛠️ Fixed
+- Fixed glitchy file selector by moving to native window
+
 ## [0.4.3] - 2026-11-11
 
 Pearl's new GUI is now ready to ship as the default version! This update adds the core functionality of selecting models to the new GUI, as well as networking, uninstall options, and many other improvements.
